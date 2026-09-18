@@ -18,6 +18,7 @@ struct ModelHikeCLI: AsyncParsableCommand {
             PreflightCommand.self,
             ListBlueprintsCommand.self,
             SchemaInMarkdownCommand.self,
+            VerifyCommand.self,
         ]
     )
 }

@@ -368,6 +368,37 @@ public struct ModelHikeEngine: Sendable {
         }
     }
 
+    public func verify(
+        _ input: ModelInput,
+        generatedPath: String
+    ) async throws -> VerifyResult {
+        do {
+            let explanation = try await explain(input)
+
+            var entities: [EntitySummary] = []
+            for container in explanation.containers {
+                collectEntities(in: container.modules, into: &entities)
+            }
+
+            let sourceFiles = try CodeVerifier.loadSourceFiles(at: generatedPath)
+            let comparableEntities = entities.map {
+                (name: $0.displayName, properties: $0.properties.map(\.displayName), methods: $0.methods.map(\.displayName))
+            }
+            let entityResults = CodeVerifier.verifyEntities(comparableEntities, against: sourceFiles)
+
+            return VerifyResult(entities: entityResults, diagnostics: explanation.diagnostics)
+        } catch {
+            return VerifyResult(entities: [], diagnostics: DiagnosticExtractor.singleError(error))
+        }
+    }
+
+    private func collectEntities(in modules: [ModuleSummary], into entities: inout [EntitySummary]) {
+        for module in modules {
+            entities.append(contentsOf: module.objects)
+            collectEntities(in: module.submodules, into: &entities)
+        }
+    }
+
     public func fix(_ input: ModelInput, codes: [String]? = nil) async throws -> FixResult {
         // Get the original model content (sync)
         let originalContent: String

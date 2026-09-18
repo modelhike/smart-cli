@@ -254,6 +254,45 @@ enum OutputFormatter {
         }
     }
 
+    static func format(_ result: VerifyResult, as format: OutputFormat) throws -> String {
+        switch format {
+        case .json:
+            return try encodeJSON(result)
+        case .human:
+            var lines: [String] = []
+            lines.append("Confidence: \(result.summary.confidence.rawValue)")
+            lines.append("Structural match: \(percent(result.summary.structuralMatchRate))")
+            lines.append("Entities matched: \(result.summary.entitiesMatched)/\(result.summary.entityCount)")
+            lines.append("Properties matched: \(result.summary.propertiesMatched)/\(result.summary.propertyCount)")
+            lines.append("Methods matched: \(result.summary.methodsMatched)/\(result.summary.methodCount)")
+            lines.append("")
+            lines.append("Entities:")
+            for entity in result.entities {
+                let icon = entity.found ? "✓" : "✗"
+                lines.append("  \(icon) \(entity.name)  [properties \(percent(entity.propertyMatchRate)), methods \(percent(entity.methodMatchRate))]")
+                let unmatchedProps = entity.properties.filter { !$0.found }.map(\.name)
+                if !unmatchedProps.isEmpty {
+                    lines.append("      missing properties: \(unmatchedProps.joined(separator: ", "))")
+                }
+                let unmatchedMethods = entity.methods.filter { !$0.found }.map(\.name)
+                if !unmatchedMethods.isEmpty {
+                    lines.append("      missing methods: \(unmatchedMethods.joined(separator: ", "))")
+                }
+            }
+
+            if !result.diagnostics.isEmpty {
+                lines.append("")
+                lines.append("Diagnostics:")
+                lines.append(contentsOf: formatDiagnostics(result.diagnostics))
+            }
+            return lines.joined(separator: "\n")
+        }
+    }
+
+    private static func percent(_ rate: Double) -> String {
+        String(format: "%.0f%%", rate * 100)
+    }
+
     /// Formats the three canonical DSL markdown documents from `ModelHikeDSLSchema` (upstream bundled resources).
     static func formatDSLMarkdown(_ schema: ModelHikeDSLSchema, as format: OutputFormat) throws -> String {
         let payload = DSLMarkdownSchemaResult(schema)
