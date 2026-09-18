@@ -381,8 +381,12 @@ public struct ModelHikeEngine: Sendable {
             }
 
             let sourceFiles = try CodeVerifier.loadSourceFiles(at: generatedPath)
+            // Generated code uses the parser's *normalized* identifiers (e.g. "fullName",
+            // "BookCopy"), not the human-friendly `displayName` the DSL author typed
+            // (e.g. "full Name", "Book Copy") — match against `.name` so multi-word
+            // identifiers actually line up with what blueprints emit.
             let comparableEntities = entities.map {
-                (name: $0.displayName, properties: $0.properties.map(\.displayName), methods: $0.methods.map(\.displayName))
+                (name: $0.name, properties: $0.properties.map(\.name), methods: $0.methods.map(\.name))
             }
             let entityResults = CodeVerifier.verifyEntities(comparableEntities, against: sourceFiles)
 
