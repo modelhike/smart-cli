@@ -13,7 +13,7 @@ let package = Package(
         .executable(name: "DevTester_MCP", targets: ["DevTester_MCP"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/modelhike/modelhike-lib.git", branch: "main"),
+        .package(url: "https://github.com/modelhike/modelhike.git", branch: "main"),
         .package(url: "https://github.com/modelhike/modelhike-blueprints.git", branch: "main"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.7.1"),
         .package(url: "https://github.com/modelcontextprotocol/swift-sdk.git", from: "0.12.0"),

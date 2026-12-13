@@ -89,7 +89,7 @@ The Smart CLI engine maps each command onto an upstream partial pipeline:
 |--------------------|------------------------------------------|-------------|
 | `validate`         | Load, Hydrate, Validate                  | Render      |
 | `generate`         | Load, Hydrate, Validate, Render, Persist | —           |
-| `dry-run`          | Load, Hydrate, Validate, Render          | Persist     |
+| `dry-run`          | Load, Hydrate, Validate, Render, Persist (to a temp folder, deleted afterwards) | —           |
 | `explain`          | Load, Hydrate                            | Validate    |
 | `inspect`          | Load, Hydrate                            | Validate    |
 | `what-depends-on`  | Load, Hydrate                            | Validate    |
@@ -140,7 +140,7 @@ EntityName                    # Entity block start
 
 | Code | Severity | Meaning |
 |------|----------|---------|
-| W301 | warning  | Unresolved custom type reference on a property |
+| W301 | warning  | Unresolved type or reference target on a property (`Reference@`, `ExtendedReference@`, and multi-references included) |
 | W302 | warning  | Unresolved `@Name` expression/constraint reference |
 | W303 | warning  | Unresolved `+ module` reference on a container |
 | W304 | warning  | Duplicate normalized type name |
@@ -394,7 +394,7 @@ Full pipeline through Persist. If `--blueprint` is omitted, generation uses the 
 modelhike dry-run [--input <path-or-stdin>] [--blueprint <name>] [--container <name> ...] [--system-view <name> ...] [--format json|human] [--blueprints <path>]
 ```
 
-Runs the same load/hydrate/validate/render pipeline as `generate`, but stops before Persist. Returns the generated file manifest and tree preview without writing anything to disk.
+Runs the same load/hydrate/validate/render/persist pipeline as `generate`, but persists into a temporary folder that is deleted before the command returns. Returns the generated file manifest and tree preview without writing to your output folder.
 
 ### inline-generate
 
@@ -887,6 +887,7 @@ Things an agent must know when working with the ModelHike library:
 - **Blueprint resolution** uses `OfficialBlueprintFinder()` (from `modelhike-blueprints` package) by default. Optionally, `config.localBlueprintsPath` adds local filesystem blueprints on top.
 - **`ModelSnapshot`** is built by `DefaultDebugRecorder.captureModel(_:)`. It produces a `Codable` tree of containers/modules/objects/properties/methods — ideal for the `explain` command.
 - **`PipelineState.generationSandboxes`** contains the in-memory generated files after Render but before Persist. Each `GenerationSandbox` has a file tree that can be enumerated.
+- **The file list comes from the persisted folder, not from `renderedOutputRecords()`.** Upstream records can carry paths that differ from where Persist writes them (for example, blueprint `working_dir` folders such as `docs/class-diag`), and `/tmp` vs `/private/tmp` breaks prefix matching. `generatedFiles(in:)` walks the output root after Persist; Persist clears that folder first, so the reported list equals what is on disk.
 - **The common model file** (`common.modelhike`) and optional `main.tconfig` are still resolved explicitly by the engine for file/directory inputs, then supplied to `InlineModelLoader`.
 - **All result types carry a `diagnostics` array.** Every command returns diagnostics, not just `validate`. Agents should always check the diagnostics field.
 

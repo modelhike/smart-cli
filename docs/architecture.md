@@ -156,13 +156,13 @@ The engine:
 1. registers `OfficialBlueprintFinder()` and optional `localBlueprintsPath` on the `PipelineConfig`
 2. sets optional blueprint override and generation-target fields on `PipelineConfig`
 3. runs `LoadModelsPass` → `HydrateModelsPass` → `PassDownAndProcessAnnotationsPass` → `ValidateModelsPass` → `GenerateCodePass`
-4. reads in-memory rendered output through `pipeline.state.renderedOutputRecords()`
-5. correlates rendered content with debug-session generated file metadata
+4. runs `Persist.toOutputFolder()`, writing to `--output`, to `<basePath>/modelhike-output`, or to a temporary folder for `dry-run`
+5. walks that output folder to build the file list and contents (UTF-8 text, or base64 for binary files)
 6. returns `GenerationResult`
 
-This means generation can be inspected without persisting to disk.
+`dry-run` deletes its temporary folder before returning, so nothing is left in your output location.
 
-If the CLI is called with `--output`, the returned file list is then written out explicitly by the CLI layer.
+The file list is read from disk rather than from upstream render records. Those records can carry paths that differ from where Persist writes them, and `/tmp` vs `/private/tmp` breaks prefix matching, which previously dropped files from the report.
 
 ## Why The Engine Still Resolves Inputs Itself
 

@@ -173,9 +173,7 @@ public struct ModelHikeEngine: Sendable {
                     PassDownAndProcessAnnotationsPass()
                     ValidateModelsPass()
                     GenerateCodePass()
-                    if persistOutput {
-                        Persist.toOutputFolder()
-                    }
+                    Persist.toOutputFolder()
                 },
                 outputPath: pipelineOutputPath,
                 blueprintName: blueprint,
@@ -194,10 +192,7 @@ public struct ModelHikeEngine: Sendable {
                 )
             }
 
-            let files = mapGeneratedFiles(
-                records: await run.pipeline.state.renderedOutputRecords(),
-                outputRoot: outputRoot
-            )
+            let files = generatedFiles(in: outputRoot)
 
             return GenerationResult(
                 files: files,
@@ -1074,18 +1069,19 @@ public struct ModelHikeEngine: Sendable {
         }
     }
 
-    private func mapGeneratedFiles(
-        records: [RenderedOutputRecord],
-        outputRoot: String
-    ) -> [GeneratedFile] {
-        let root = LocalPath(outputRoot)
-        return records
-            .compactMap { record -> GeneratedFile? in
-                guard let relativePath = LocalPath(record.path).relativePath(from: root),
-                      !relativePath.isEmpty else { return nil }
-                return GeneratedFile(path: relativePath, content: record.content)
+    /// Reads the persisted output tree so the reported files match what is on disk.
+    /// Persist clears the output folder first, so nothing stale is included.
+    private func generatedFiles(in root: String) -> [GeneratedFile] {
+        let fileManager = FileManager.default
+        return ((try? fileManager.subpathsOfDirectory(atPath: root)) ?? [])
+            .sorted()
+            .compactMap { relativePath -> GeneratedFile? in
+                let fullPath = (root as NSString).appendingPathComponent(relativePath)
+                var isDirectory: ObjCBool = false
+                guard fileManager.fileExists(atPath: fullPath, isDirectory: &isDirectory), !isDirectory.boolValue,
+                      let data = fileManager.contents(atPath: fullPath) else { return nil }
+                return GeneratedFile(path: relativePath, content: String(data: data, encoding: .utf8) ?? data.base64EncodedString())
             }
-            .sorted { $0.path < $1.path }
     }
 
     private func resolvedBlueprintsPath() -> String? {
