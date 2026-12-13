@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.3
 import PackageDescription
 
 let package = Package(
@@ -23,7 +23,7 @@ let package = Package(
         .target(
             name: "ModelHikeKit",
             dependencies: [
-                .product(name: "ModelHike", package: "modelhike-lib"),
+                .product(name: "ModelHike", package: "modelhike"),
                 .product(name: "ModelHike.Blueprints", package: "modelhike-blueprints"),
             ],
             path: "Sources/ModelHikeKit"
@@ -32,7 +32,7 @@ let package = Package(
             name: "ModelHikeCLI",
             dependencies: [
                 "ModelHikeKit",
-                .product(name: "ModelHike", package: "modelhike-lib"),
+                .product(name: "ModelHike", package: "modelhike"),
                 .product(name: "ModelHike.Blueprints", package: "modelhike-blueprints"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ],
@@ -42,7 +42,7 @@ let package = Package(
             name: "ModelHikeMCP",
             dependencies: [
                 "ModelHikeKit",
-                .product(name: "ModelHike", package: "modelhike-lib"),
+                .product(name: "ModelHike", package: "modelhike"),
                 .product(name: "ModelHike.Blueprints", package: "modelhike-blueprints"),
                 .product(name: "MCP", package: "swift-sdk"),
             ],
@@ -61,7 +61,7 @@ let package = Package(
             name: "ModelHikeKitTests",
             dependencies: [
                 "ModelHikeKit",
-                .product(name: "ModelHike", package: "modelhike-lib"),
+                .product(name: "ModelHike", package: "modelhike"),
             ],
             path: "Tests/ModelHikeKitTests"
         ),

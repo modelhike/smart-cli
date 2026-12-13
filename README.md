@@ -72,7 +72,7 @@ Every tool call returns structured JSON. Every diagnostic carries a stable code,
 
 This package provides both an **MCP server** (`modelhike-mcp`) that any MCP-aware agent (Cursor, Windsurf, Claude Code) can call over stdio, and the direct **Smart CLI** (`modelhike`).
 
-**Requirements:** Cross-platform (macOS / Windows / Linux), Swift 6.2 toolchain. Upstream packages (`modelhike-lib`, `modelhike-blueprints`) are resolved automatically via SPM.
+**Requirements:** Cross-platform (macOS / Windows / Linux), Swift 6.3 toolchain. Upstream packages (`modelhike-lib`, `modelhike-blueprints`) are resolved automatically via SPM.
 
 ```bash
 swift build

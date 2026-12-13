@@ -41,9 +41,9 @@ modelhike-smart-cli/
 ## Requirements
 
 - Cross-platform (macOS / Windows / Linux)
-- Swift 6.2 toolchain
+- Swift 6.3 toolchain
 
-The package manifest uses Swift tools `6.2`. The `modelhike` and `modelhike-blueprints` upstream packages are resolved automatically as remote dependencies via Swift Package Manager.
+The package manifest uses Swift tools `6.3`. The `modelhike` and `modelhike-blueprints` upstream packages are resolved automatically as remote dependencies via Swift Package Manager.
 
 ## Installation
 

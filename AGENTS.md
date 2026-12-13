@@ -746,7 +746,7 @@ The feedback loop in steps 4-7 IS the init process. There is no separate `init` 
 
 ```
 modelhike-smart-cli/
-├── Package.swift                          # Swift 6.2 tools manifest, Swift 6-style code
+├── Package.swift                          # Swift 6.3 tools manifest, Swift 6-style code
 ├── AGENTS.md                              # THIS FILE — keep updated
 ├── Sources/
 │   ├── ModelHikeKit/                      # Shared engine library
@@ -823,7 +823,7 @@ modelhike-smart-cli/
 ### Swift
 
 - **Swift 6.x**, strict concurrency. All public types are `Sendable`.
-- Keep the codebase compatible with the locally-buildable Swift 6.2 toolchain unless the environment is upgraded.
+- Target the Swift 6.3 toolchain (`swift-tools-version: 6.3`). Swift 6.2.1 cannot build `modelhike-mcp` because of the `swift-log` 1.17.x dependency.
 - All result types are `Codable & Sendable` — they must serialize cleanly to JSON.
 - Use structured concurrency (`async`/`await`). The ModelHike core uses actors extensively (`AppModel`, `LoadContext`, etc.).
 - No force unwraps. No `try!`. All errors must be caught and converted to structured diagnostics.
